@@ -1,0 +1,244 @@
+# Ditto-Pro V2.0 (Rev 2.3) - JLCPCB 3D-Print Free-Coupon 2-File Sprue Pack
+# Hard rules verified from JLCPCB auto-checker:
+#   1) <= 2 STL files
+#   2) Combined volume <= 70.0 cm^3 (target <= 69.0 cm^3)
+#   3) Each file bounding box <= 10.0 x 10.0 x 10.0 cm (target <= 9.8 cm)
+#   4) NO thin walls (< 1.5 mm) anywhere -> uniform >= 1.55 mm walls, no shallow csinks/pockets
+#   5) Easy Gundam-style breakaway stilts/gates (1.8-2.0 mm, >= 5 mm cutter clearance)
+
+units("mm")
+
+BASE_W = 78.0
+BASE_D = 66.0
+BASE_H = 56.0
+BASE_R = 12.0
+WALL = 1.8
+
+PCB_Y = 0.0
+PCB_Z = 12.0
+PCB_HX = 26.5
+PCB_HY = 18.5
+
+Z_NECK_BOT = 57.0
+Z_NECK_TOP = 67.0
+Z_TILT = 75.5
+HEAD_W = 64.0
+HEAD_D = 26.0
+HEAD_H = 46.0
+HEAD_Z = 106.5
+HEAD_R = 11.0
+
+CAM_Z = 39.0
+PTT_Z = 18.0
+USBC_Z = 24.6
+SPK_Z = 31.0
+
+def rbox_z(sx, sy, sz, r, segs=8) = box(sx, sy, sz) | bevel("vertical", r, segs=segs)
+def rbox_y(sx, sy, sz, r, segs=8) = box(sx, sz, sy) | bevel("vertical", r, segs=segs) | rot(90, 0, 0)
+
+# ============================================================
+# 1. Base Body (uniform 1.8 mm wall, NO shallow thin-wall pockets)
+# ============================================================
+_base_outer = rbox_z(BASE_W, BASE_D, BASE_H, BASE_R, segs=8) | align_z0(0) | bevel("top_rim", 2.0, segs=3)
+_base_cavity = rbox_z(BASE_W - 2*WALL, BASE_D - 2*WALL, BASE_H - WALL + 1.0, BASE_R - WALL, segs=6) | align_z0(-1.0)
+
+_lid_boss = pipe(2.8, 1.15, 11.0) | align_z0(0.1)
+_boss_web = box(7.0, 3.6, 10.0) | align_z0(0.1)
+
+_neck_bore = cyl(11.0, 10.0, segs=36) | move(0, 0, BASE_H - 5.0)
+_servo_pocket = box(23.6, 13.0, 10.0) | move(0, 0, BASE_H - 10.0)
+# Clean full-depth M2 flange ear through-holes (no shallow countersink thin wall)
+_pan_m2_hole = cyl(1.1, 10.0, segs=18) | move(0, 0, BASE_H - 3.0)
+
+# Clean full-depth bores (no feather-edge bezel thin wall)
+_cam_bore = cyl(4.8, 18.0, segs=32, axis="y") | rot(-20, 0, 0) | move(0, -BASE_D/2 + 1.5, CAM_Z)
+_led_bore = cyl(1.75, 12.0, segs=20, axis="y") | move(11.5, -BASE_D/2 + 1.0, CAM_Z)
+_ptt_bore = cyl(9.6, 12.0, segs=36, axis="y") | move(0, -BASE_D/2 + 1.0, PTT_Z)
+
+_spk_slot_0 = box(2.0, 12.0, 16.0) | move(-10.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_1 = box(2.0, 12.0, 16.0) | move(-6.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_2 = box(2.0, 12.0, 16.0) | move(-2.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_3 = box(2.0, 12.0, 16.0) | move(2.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_4 = box(2.0, 12.0, 16.0) | move(6.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_5 = box(2.0, 12.0, 16.0) | move(10.0, BASE_D/2 - 1.0, SPK_Z)
+
+# Clean full-depth USB-C port (no thin recess lip) + privacy slide switch
+_usbc_cut = box(12.0, 13.5, 8.2) | move(-BASE_W/2 + 1.0, 2.0, USBC_Z)
+_sw_cut = box(12.0, 9.0, 5.0) | move(-BASE_W/2 + 1.0, -12.0, USBC_Z)
+
+_base_body = _base_outer
+  | cut(_base_cavity)
+  | add(_boss_web, at=(34.5, 25.5, 0))
+  | add(_boss_web, at=(-34.5, 25.5, 0))
+  | add(_boss_web, at=(34.5, -25.5, 0))
+  | add(_boss_web, at=(-34.5, -25.5, 0))
+  | add(_lid_boss, at=(32.5, 25.5, 0))
+  | add(_lid_boss, at=(-32.5, 25.5, 0))
+  | add(_lid_boss, at=(32.5, -25.5, 0))
+  | add(_lid_boss, at=(-32.5, -25.5, 0))
+  | cut(_neck_bore)
+  | cut(_servo_pocket)
+  | cut(_pan_m2_hole, at=(13.8, 0, 0))
+  | cut(_pan_m2_hole, at=(-13.8, 0, 0))
+  | cut(_cam_bore)
+  | cut(_led_bore)
+  | cut(_ptt_bore)
+  | cut(_spk_slot_0) | cut(_spk_slot_1) | cut(_spk_slot_2)
+  | cut(_spk_slot_3) | cut(_spk_slot_4) | cut(_spk_slot_5)
+  | cut(_usbc_cut)
+  | cut(_sw_cut)
+
+# ============================================================
+# 2. Base Bottom Lid (uniform 1.8 mm flat plate, NO thin membranes)
+# ============================================================
+_lid_plate = rbox_z(BASE_W - 0.6, BASE_D - 0.6, 1.8, BASE_R - 0.3, segs=8) | align_z0(0)
+_pcb_standoff = pipe(2.8, 1.1, PCB_Z + 1.8) | align_z0(0.2)
+_lid_screw_hole = cyl(1.4, 6.0, segs=20) | align_z0(-1.0)
+
+_base_bottom_lid = _lid_plate
+  | add(_pcb_standoff, at=(PCB_HX, PCB_Y + PCB_HY, 0))
+  | add(_pcb_standoff, at=(-PCB_HX, PCB_Y + PCB_HY, 0))
+  | add(_pcb_standoff, at=(PCB_HX, PCB_Y - PCB_HY, 0))
+  | add(_pcb_standoff, at=(-PCB_HX, PCB_Y - PCB_HY, 0))
+  | cut(_lid_screw_hole, at=(32.5, 25.5, 0))
+  | cut(_lid_screw_hole, at=(-32.5, 25.5, 0))
+  | cut(_lid_screw_hole, at=(32.5, -25.5, 0))
+  | cut(_lid_screw_hole, at=(-32.5, -25.5, 0))
+  | cut(box(24.0, 2.0, 6.0) | move(0, 14.0, 0.9))
+  | cut(box(24.0, 2.0, 6.0) | move(0, 9.0, 0.9))
+
+# ============================================================
+# 3. Gimbal Neck Yoke (all walls >= 1.6 mm)
+# ============================================================
+_neck_stem = pipe(9.0, 4.8, Z_NECK_TOP - Z_NECK_BOT) | align_z0(Z_NECK_BOT)
+_horn_recess = cyl(7.2, 3.0, segs=32) | align_z0(Z_NECK_BOT - 0.2)
+_pan_horn_slot = box(15.0, 4.4, 2.6) | align_z0(Z_NECK_BOT - 0.2)
+_pan_horn_screw = cyl(1.2, 8.0, segs=18) | align_z0(Z_NECK_BOT - 0.2)
+_tilt_horn_slot = box(2.4, 4.4, 10.5) | move(12.6, 0, Z_TILT - 3.5)
+_yoke_base = box(26.0, 14.0, 3.6) | bevel("vertical", 2.5, segs=4) | align_z0(Z_NECK_TOP - 1.8)
+_yoke_arm_l = box(4.0, 10.0, 13.5) | bevel("top_rim", 1.8, segs=3) | align_z0(Z_NECK_TOP) | move(-11.0, 0, 0)
+_yoke_arm_r = box(4.0, 10.0, 13.5) | bevel("top_rim", 1.8, segs=3) | align_z0(Z_NECK_TOP) | move(11.0, 0, 0)
+_yoke_wire_hole = cyl(4.8, 12.0, segs=28) | align_z0(Z_NECK_TOP - 6.0)
+_pivot_bore = cyl(1.6, 36.0, segs=24, axis="x") | move(0, 0, Z_TILT)
+
+_gimbal_neck_yoke = _neck_stem
+  | add(_yoke_base)
+  | add(_yoke_arm_l)
+  | add(_yoke_arm_r)
+  | cut(_horn_recess)
+  | cut(_pan_horn_slot)
+  | cut(_pan_horn_screw)
+  | cut(_tilt_horn_slot)
+  | cut(_yoke_wire_hole)
+  | cut(_pivot_bore)
+  | align_z0(0)
+
+# ============================================================
+# 4. Head Front Shell (front shelf >= 1.55 mm behind acrylic recess; hinge wall >= 1.7 mm)
+# ============================================================
+_head_outer = rbox_y(HEAD_W, HEAD_D, HEAD_H, HEAD_R, segs=8) | move(0, 0, HEAD_Z)
+# Inner cavity shifted back so front shelf behind 1.6mm acrylic recess is 1.55mm thick!
+_head_inner = rbox_y(HEAD_W - 3.6, HEAD_D - 1.7, HEAD_H - 3.6, HEAD_R - 1.8, segs=6) | move(0, 2.35, HEAD_Z)
+_acrylic_recess = rbox_y(60.4, 3.2, 42.4, 9.2, segs=8) | move(0, -HEAD_D/2, HEAD_Z)
+_screen_win = rbox_y(31.0, 12.0, 29.0, 6.0, segs=6) | move(0, -HEAD_D/2 + 2.5, HEAD_Z)
+_hinge_tab = box(16.0, 9.0, 11.5) | move(0, 0, Z_TILT + 5.75)
+_hinge_knuckle = cyl(4.5, 16.0, segs=28, axis="x") | move(0, 0, Z_TILT)
+_hinge_bore = cyl(1.6, 22.0, segs=24, axis="x") | move(0, 0, Z_TILT)
+# R=2.8mm wire hole -> 4.5 - 2.8 = 1.7mm sturdy wall in hinge tab!
+_hinge_wire = cyl(2.8, 16.0, segs=20) | move(0, 0, Z_TILT + 6.0)
+_hback_boss = cyl(2.6, 23.4, segs=20, axis="y") | move(0, 0.9, HEAD_Z)
+_hback_boss_hole = cyl(0.95, 16.0, segs=16, axis="y") | move(0, 5.2, HEAD_Z)
+_lcd_rib_l = box(2.2, 4.6, 32.2) | move(-21.0, -7.8, HEAD_Z)
+_lcd_rib_r = box(2.2, 4.6, 32.2) | move(21.0, -7.8, HEAD_Z)
+_lcd_rib_t = box(44.2, 4.6, 2.2) | move(0, -7.8, HEAD_Z + 17.2)
+_lcd_rib_b = box(44.2, 4.6, 2.2) | move(0, -7.8, HEAD_Z - 17.2)
+
+_head_front_shell = _head_outer
+  | cut(_head_inner)
+  | cut(_acrylic_recess)
+  | cut(_screen_win)
+  | add(_hback_boss, at=(-22.0, 0, 0))
+  | add(_hback_boss, at=(22.0, 0, 0))
+  | cut(_hback_boss_hole, at=(-22.0, 0, 0))
+  | cut(_hback_boss_hole, at=(22.0, 0, 0))
+  | add(_lcd_rib_l)
+  | add(_lcd_rib_r)
+  | add(_lcd_rib_t)
+  | add(_lcd_rib_b)
+  | add(_hinge_tab)
+  | add(_hinge_knuckle)
+  | cut(_hinge_bore)
+  | cut(_hinge_wire)
+  | rot(-90, 0, 0)
+  | rot(0, 0, 180)
+  | align("x", "center", 0)
+  | align("y", "center", 0)
+  | align_z0(0)
+
+# ============================================================
+# 5. Head Back Cover (1.6 mm uniform) & PTT Button Cap
+# ============================================================
+_hback_plate = rbox_y(59.2, 1.6, 41.2, 8.8, segs=8)
+_hback_vent = box(18.0, 6.0, 1.8)
+_head_back_cover = _hback_plate
+  | cut(_hback_vent, at=(0, 0, 8.0))
+  | cut(_hback_vent, at=(0, 0, 4.0))
+  | cut(_hback_vent, at=(0, 0, 0.0))
+  | cut(cyl(1.1, 6.0, segs=18, axis="y") | move(-22.0, 0, 0))
+  | cut(cyl(1.1, 6.0, segs=18, axis="y") | move(22.0, 0, 0))
+  | rot(90, 0, 0)
+  | align("x", "center", 0)
+  | align("y", "center", 0)
+  | align_z0(0)
+
+_btn_cap = cyl(8.8, 7.2, segs=36, axis="y") | move(0, 0.4, 0)
+_btn_flange = cyl(10.0, 1.6, segs=36, axis="y") | move(0, 3.8, 0)
+_ptt_button_cap = _btn_cap | add(_btn_flange) | rot(90, 0, 0) | align("x", "center", 0) | align("y", "center", 0) | align_z0(0)
+
+# ============================================================
+# PLATE 1: Vertical Stack (78.0 x 66.0 x 75.5 mm = 7.8 x 6.6 x 7.55 cm < 10 cm!)
+# Pro double-ended tapered snap-off columns: Ø2.4 mm core tapering to Ø1.25 mm necks
+# at lid top (Z=1.8) and base bottom (Z=19.5) for clean crisp hand snap-off!
+# ============================================================
+_s1 = cyl(0.775, 2.4, segs=16) | align_z0(0.6)
+_s2 = cone(0.775, 1.25, 2.2) | align_z0(2.8)
+_s3 = cyl(1.25, 11.4, segs=16) | align_z0(4.8)
+_s4 = cone(1.25, 0.775, 2.2) | align_z0(16.0)
+_s5 = cyl(0.775, 2.6, segs=16) | align_z0(18.0)
+_stilt_p1 = _s1 | add(_s2) | add(_s3) | add(_s4) | add(_s5)
+plate1_base_lid = _base_bottom_lid
+  | add(_base_body, at=(0.0, 0.0, 19.5))
+  | add(_stilt_p1, at=(38.0, 20.0, 0.0))
+  | add(_stilt_p1, at=(-38.0, 20.0, 0.0))
+  | add(_stilt_p1, at=(38.0, -20.0, 0.0))
+  | add(_stilt_p1, at=(-38.0, -20.0, 0.0))
+  | mat("x_resin", color=(0.88, 0.90, 0.93), metallic=0.0, roughness=0.35)
+  | smooth(angle=35)
+
+# ============================================================
+# PLATE 2: Compact 3D Cluster (~64 x 82 x 34.6 mm < 10 x 10 x 10 cm!)
+# Pro double-ended tapered snap-off posts (Ø2.3 mm core -> Ø1.25 mm necks)
+# + Ø1.30 mm cylindrical snap-off pins for neck yoke & PTT button
+# ============================================================
+_post_p2 = (
+  cyl(0.775, 1.8, segs=16) | align_z0(25.0)
+  | add(cone(0.775, 1.2, 1.4) | align_z0(26.6))
+  | add(cyl(1.2, 2.8, segs=16) | align_z0(27.8))
+  | add(cone(1.2, 0.775, 1.4) | align_z0(30.4))
+  | add(cyl(0.775, 2.2, segs=16) | align_z0(31.6))
+)
+_gate_neck = cyl(0.80, 7.6, segs=16, axis="y") | move(0.0, -32.2, 1.2)
+_gate_ptt = cyl(0.80, 6.6, segs=16, axis="y") | move(0.0, -31.7, 1.2)
+
+plate2_head_neck_btn = _head_front_shell
+  | add(_head_back_cover, at=(0.0, -8.0, 33.0))
+  | add(_post_p2, at=(-20.0, -27.6, 0.0))
+  | add(_post_p2, at=(20.0, -27.6, 0.0))
+  | add(_post_p2, at=(-20.0, 11.4, 0.0))
+  | add(_post_p2, at=(20.0, 11.4, 0.0))
+  | add(_gimbal_neck_yoke, at=(-15.0, -43.0, 0.0))
+  | add(_gate_neck, at=(-15.0, 0.0, 0.0))
+  | add(_ptt_button_cap, at=(15.0, -43.0, 0.0))
+  | add(_gate_ptt, at=(15.0, 0.0, 0.0))
+  | mat("x_resin", color=(0.88, 0.90, 0.93), metallic=0.0, roughness=0.35)
+  | smooth(angle=35)

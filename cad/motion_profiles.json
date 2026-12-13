@@ -1,0 +1,129 @@
+{
+  "version": "2.1.0",
+  "units": {
+    "angle": "deg",
+    "time": "ms",
+    "length": "mm",
+    "mass": "g"
+  },
+  "mechanical_model": {
+    "z_tilt_mm": 75.5,
+    "head_center_z_mm": 106.5,
+    "head_mass_g": 46.0,
+    "head_components_g": {
+      "head_front_shell": 14.2,
+      "head_back_cover": 5.3,
+      "acrylic_faceplate": 4.4,
+      "st7789_169_display": 9.8,
+      "tilt_mg90s_servo": 12.3
+    },
+    "head_com_lever_z_mm": 31.0,
+    "head_inertia_pitch_kg_m2": 5.8e-5,
+    "head_inertia_yaw_kg_m2": 2.9e-5,
+    "base_mass_g": 152.0,
+    "base_components_g": {
+      "base_body": 49.2,
+      "base_bottom_lid": 12.9,
+      "liion_2000mah_battery": 46.0,
+      "pcb1_s3_amp_ups": 22.0,
+      "pan_mg90s_servo": 13.4,
+      "speaker_2w_and_cam": 8.5
+    },
+    "base_com_xyz_mm": [0.0, 0.5, 22.0],
+    "foot_support_half_x_mm": 23.0,
+    "foot_support_half_y_mm": 17.5,
+    "mg90s_rated_torque_kg_cm_5v": 1.8,
+    "mg90s_max_speed_deg_per_s_5v": 600.0,
+    "mg90s_stall_current_ma_each": 550.0,
+    "system_active_other_ma": 260.0,
+    "ups_5v_max_ma": 2000.0
+  },
+  "coordination_defaults": {
+    "eye_lead_ms": 80,
+    "servo_power_lead_ms": 30,
+    "servo_power_hold_ms": 420,
+    "min_tween_ms": 180,
+    "easing": "cosine_min_jerk",
+    "pan_limit_deg": [-90.0, 90.0],
+    "tilt_limit_deg": [-20.0, 40.0]
+  },
+  "profiles": [
+    {
+      "id": "curious_peek",
+      "label": "好奇歪头看人",
+      "emotion": "curious",
+      "eye_lead_ms": 80,
+      "servo_power_lead_ms": 30,
+      "servo_power_hold_ms": 450,
+      "keyframes": [
+        { "t_ms": 0, "pan": 0.0, "tilt": 0.0 },
+        { "t_ms": 420, "pan": 26.0, "tilt": 16.0 },
+        { "t_ms": 960, "pan": -22.0, "tilt": 12.0 },
+        { "t_ms": 1460, "pan": 0.0, "tilt": 0.0 }
+      ]
+    },
+    {
+      "id": "nod_happy",
+      "label": "开心连点两下头",
+      "emotion": "happy",
+      "eye_lead_ms": 60,
+      "servo_power_lead_ms": 30,
+      "servo_power_hold_ms": 420,
+      "keyframes": [
+        { "t_ms": 0, "pan": 0.0, "tilt": 0.0 },
+        { "t_ms": 220, "pan": 0.0, "tilt": -16.0 },
+        { "t_ms": 460, "pan": 0.0, "tilt": 18.0 },
+        { "t_ms": 680, "pan": 0.0, "tilt": -14.0 },
+        { "t_ms": 940, "pan": 0.0, "tilt": 4.0 },
+        { "t_ms": 1180, "pan": 0.0, "tilt": 0.0 }
+      ]
+    },
+    {
+      "id": "music_beat_124bpm",
+      "label": "音乐节拍律动 (124 BPM)",
+      "emotion": "music",
+      "eye_lead_ms": 40,
+      "servo_power_lead_ms": 30,
+      "servo_power_hold_ms": 500,
+      "keyframes": [
+        { "t_ms": 0, "pan": 0.0, "tilt": 0.0 },
+        { "t_ms": 484, "pan": -18.0, "tilt": 18.0 },
+        { "t_ms": 968, "pan": 18.0, "tilt": -12.0 },
+        { "t_ms": 1452, "pan": -22.0, "tilt": 22.0 },
+        { "t_ms": 1936, "pan": 22.0, "tilt": -10.0 },
+        { "t_ms": 2420, "pan": 0.0, "tilt": 0.0 }
+      ]
+    },
+    {
+      "id": "study_reminder_wake",
+      "label": "番茄钟到点抬头唤醒",
+      "emotion": "alert",
+      "eye_lead_ms": 100,
+      "servo_power_lead_ms": 30,
+      "servo_power_hold_ms": 600,
+      "keyframes": [
+        { "t_ms": 0, "pan": 0.0, "tilt": -16.0 },
+        { "t_ms": 540, "pan": 0.0, "tilt": 30.0 },
+        { "t_ms": 940, "pan": -14.0, "tilt": 24.0 },
+        { "t_ms": 1340, "pan": 14.0, "tilt": 24.0 },
+        { "t_ms": 1780, "pan": 0.0, "tilt": 10.0 }
+      ]
+    },
+    {
+      "id": "full_envelope_sweep",
+      "label": "全行程极限包络扫掠",
+      "emotion": "neutral",
+      "eye_lead_ms": 80,
+      "servo_power_lead_ms": 30,
+      "servo_power_hold_ms": 420,
+      "keyframes": [
+        { "t_ms": 0, "pan": -90.0, "tilt": -20.0 },
+        { "t_ms": 650, "pan": -45.0, "tilt": 40.0 },
+        { "t_ms": 1300, "pan": 0.0, "tilt": -20.0 },
+        { "t_ms": 1950, "pan": 45.0, "tilt": 40.0 },
+        { "t_ms": 2600, "pan": 90.0, "tilt": -20.0 },
+        { "t_ms": 3250, "pan": 90.0, "tilt": 40.0 }
+      ]
+    }
+  ]
+}

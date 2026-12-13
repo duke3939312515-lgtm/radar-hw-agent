@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "profiles": [
+    {
+      "id": "curious_peek",
+      "peak_pan_speed_deg_s": 139.6,
+      "peak_tilt_speed_deg_s": 59.8,
+      "peak_tilt_torque_kg_cm": 0.0439,
+      "peak_pan_torque_kg_cm": 0.0042,
+      "torque_safety_factor": 40.98,
+      "anti_tip_safety_factor": 8.78,
+      "speed_ok": true,
+      "coord_ok": true,
+      "passed": true
+    },
+    {
+      "id": "nod_happy",
+      "peak_pan_speed_deg_s": 0.0,
+      "peak_tilt_speed_deg_s": 228.5,
+      "peak_tilt_torque_kg_cm": 0.0777,
+      "peak_pan_torque_kg_cm": 0.0,
+      "torque_safety_factor": 23.15,
+      "anti_tip_safety_factor": 4.46,
+      "speed_ok": true,
+      "coord_ok": true,
+      "passed": true
+    },
+    {
+      "id": "music_beat_124bpm",
+      "peak_pan_speed_deg_s": 142.8,
+      "peak_tilt_speed_deg_s": 110.3,
+      "peak_tilt_torque_kg_cm": 0.0608,
+      "peak_pan_torque_kg_cm": 0.0048,
+      "torque_safety_factor": 29.6,
+      "anti_tip_safety_factor": 6.15,
+      "speed_ok": true,
+      "coord_ok": true,
+      "passed": true
+    },
+    {
+      "id": "study_reminder_wake",
+      "peak_pan_speed_deg_s": 110.0,
+      "peak_tilt_speed_deg_s": 133.8,
+      "peak_tilt_torque_kg_cm": 0.0793,
+      "peak_pan_torque_kg_cm": 0.0045,
+      "torque_safety_factor": 22.69,
+      "anti_tip_safety_factor": 4.37,
+      "speed_ok": true,
+      "coord_ok": true,
+      "passed": true
+    },
+    {
+      "id": "full_envelope_sweep",
+      "peak_pan_speed_deg_s": 108.7,
+      "peak_tilt_speed_deg_s": 145.0,
+      "peak_tilt_torque_kg_cm": 0.0989,
+      "peak_pan_torque_kg_cm": 0.0027,
+      "torque_safety_factor": 18.2,
+      "anti_tip_safety_factor": 4.6,
+      "speed_ok": true,
+      "coord_ok": true,
+      "passed": true
+    }
+  ],
+  "peak_tilt_torque_kg_cm": 0.0989,
+  "peak_pan_torque_kg_cm": 0.0048,
+  "worst_torque_safety_factor": 18.2,
+  "min_anti_tip_safety_factor": 4.37,
+  "peak_5v_current_ma": 1360.0,
+  "ups_5v_max_ma": 2000.0,
+  "sweep_frames_tested": 33,
+  "sweep_failures": []
+}

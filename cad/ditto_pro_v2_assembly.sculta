@@ -1,0 +1,268 @@
+# Ditto-Pro V2.0 - Minimalist Black-Mirror Dual-Axis Gimbal AI Desk Robot
+# Engine: Sculta 0.4.6 WASM (pure-Rust headless watertight polyhedral CAD)
+# Units: mm | Z-up | Front: -Y (matches Sculta front/iso hero camera) | Right: +X
+# Rev 2.1: Verified via systematic-debugging (BASE_H=56mm stack + external chin clevis hinge)
+
+units("mm")
+
+# ============================================================
+# 1. Master Parametric Dimensions (mm)
+# ============================================================
+BASE_W = 78.0
+BASE_D = 66.0
+BASE_H = 56.0
+BASE_R = 12.0
+WALL = 2.6
+
+# PCB1 (60.0 x 44.0 mm, R=3.5 mm, 4x M2.5 holes at +/-26.5, +/-18.5)
+PCB_Y = 0.0
+PCB_Z = 12.0
+PCB_HX = 26.5
+PCB_HY = 18.5
+
+# External Bottom-Chin Clevis Gimbal & Head Pivot
+Z_NECK_BOT = 57.0
+Z_NECK_TOP = 67.0
+Z_TILT = 75.5
+HEAD_W = 64.0
+HEAD_D = 26.0
+HEAD_H = 46.0
+HEAD_Z = 106.5
+HEAD_R = 11.0
+
+# Front chest feature heights (sized for BASE_H = 56.0 mm & PCB1 + S3 USB-C at Z=24.6 mm)
+CAM_Z = 39.0
+PTT_Z = 18.0
+USBC_Z = 24.6
+SPK_Z = 31.0
+
+# Gimbal Pose (overridden by verify_gimbal_sweep.py for clearance checks)
+PAN_DEG = 0.0
+TILT_DEG = 0.0
+
+def rbox_z(sx, sy, sz, r, segs=8) = box(sx, sy, sz) | bevel("vertical", r, segs=segs)
+def rbox_y(sx, sy, sz, r, segs=8) = box(sx, sz, sy) | bevel("vertical", r, segs=segs) | rot(90, 0, 0)
+
+# ============================================================
+# 2. Part 1 - base_body (Matte Slate-Charcoal Base Shell, Open Bottom)
+# ============================================================
+_base_outer = rbox_z(BASE_W, BASE_D, BASE_H, BASE_R, segs=8) | align_z0(0) | bevel("top_rim", 2.4, segs=3)
+# Inner cavity opens cleanly at bottom (Z = -1.0 .. BASE_H - WALL)
+_base_cavity = rbox_z(BASE_W - 2*WALL, BASE_D - 2*WALL, BASE_H - WALL + 1.0, BASE_R - WALL, segs=6) | align_z0(-1.0)
+
+# 4x solid corner M2.5 lid bosses at (+/-32.5, +/-25.5), well clear of PCB standoffs at (+/-26.5, +/-18.5)
+_lid_boss = pipe(2.8, 1.15, 11.0) | align_z0(0.1)
+_boss_web = box(7.0, 3.6, 10.0) | align_z0(0.1)
+
+# Top deck: Pan MG90S circular neck collar bore + internal servo flange clearance + 2x M2 flange holes
+_neck_bore = cyl(11.0, 10.0, segs=36) | move(0, 0, BASE_H - 5.0)
+_servo_pocket = box(23.6, 13.0, 10.0) | move(0, 0, BASE_H - 10.0)
+_pan_m2_hole = cyl(1.1, 10.0, segs=18) | move(0, 0, BASE_H - 3.0)
+_pan_m2_csink = cyl(2.1, 1.4, segs=20) | move(0, 0, BASE_H - 0.5)
+
+# Front chest (-Y = -33.0 mm): +20 deg upward-angled OV2640 camera port
+_cam_bore = cyl(4.8, 18.0, segs=32, axis="y") | rot(-20, 0, 0) | move(0, -BASE_D/2 + 1.5, CAM_Z)
+_cam_bezel = cyl(6.6, 2.2, segs=32, axis="y") | rot(-20, 0, 0) | move(0, -BASE_D/2 + 0.6, CAM_Z)
+# Privacy green LED pinhole adjacent to camera
+_led_bore = cyl(1.75, 12.0, segs=20, axis="y") | move(11.5, -BASE_D/2 + 1.0, CAM_Z)
+
+# Front chest lower: Elder-friendly Push-to-Talk (PTT) circular bore
+_ptt_bore = cyl(9.6, 12.0, segs=36, axis="y") | move(0, -BASE_D/2 + 1.0, PTT_Z)
+
+# Rear wall (+Y = +33.0 mm): 6 clean vertical acoustic speaker louver slots
+_spk_slot_0 = box(2.0, 12.0, 16.0) | move(-10.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_1 = box(2.0, 12.0, 16.0) | move(-6.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_2 = box(2.0, 12.0, 16.0) | move(-2.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_3 = box(2.0, 12.0, 16.0) | move(2.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_4 = box(2.0, 12.0, 16.0) | move(6.0, BASE_D/2 - 1.0, SPK_Z)
+_spk_slot_5 = box(2.0, 12.0, 16.0) | move(10.0, BASE_D/2 - 1.0, SPK_Z)
+
+# Left side (-X = -39.0 mm): Aligned USB-C slot (Z=24.6mm) + stepped plug recess & Privacy Slide Switch
+_usbc_cut = box(12.0, 13.0, 8.0) | move(-BASE_W/2 + 1.0, 2.0, USBC_Z)
+_usbc_recess = box(4.0, 16.5, 11.0) | move(-BASE_W/2 + 0.2, 2.0, USBC_Z)
+_sw_cut = box(12.0, 9.0, 5.0) | move(-BASE_W/2 + 1.0, -12.0, USBC_Z)
+
+base_body = _base_outer
+  | cut(_base_cavity)
+  | add(_boss_web, at=(34.5, 25.5, 0))
+  | add(_boss_web, at=(-34.5, 25.5, 0))
+  | add(_boss_web, at=(34.5, -25.5, 0))
+  | add(_boss_web, at=(-34.5, -25.5, 0))
+  | add(_lid_boss, at=(32.5, 25.5, 0))
+  | add(_lid_boss, at=(-32.5, 25.5, 0))
+  | add(_lid_boss, at=(32.5, -25.5, 0))
+  | add(_lid_boss, at=(-32.5, -25.5, 0))
+  | cut(_neck_bore)
+  | cut(_servo_pocket)
+  | cut(_pan_m2_hole, at=(13.8, 0, 0))
+  | cut(_pan_m2_hole, at=(-13.8, 0, 0))
+  | cut(_pan_m2_csink, at=(13.8, 0, 0))
+  | cut(_pan_m2_csink, at=(-13.8, 0, 0))
+  | cut(_cam_bore)
+  | cut(_cam_bezel)
+  | cut(_led_bore)
+  | cut(_ptt_bore)
+  | cut(_spk_slot_0) | cut(_spk_slot_1) | cut(_spk_slot_2)
+  | cut(_spk_slot_3) | cut(_spk_slot_4) | cut(_spk_slot_5)
+  | cut(_usbc_cut)
+  | cut(_usbc_recess)
+  | cut(_sw_cut)
+  | mat("matte_charcoal", color=(0.24, 0.26, 0.30), metallic=0.08, roughness=0.52)
+  | smooth(angle=35)
+
+# ============================================================
+# 3. Part 2 - base_bottom_lid (Removable Service Baseplate + 4 PCB Standoffs)
+# ============================================================
+# Seated Z = -2.5 .. -0.1 mm (0.1 mm nominal CAD gap to base_body)
+_lid_plate = rbox_z(BASE_W - 0.6, BASE_D - 0.6, 2.4, BASE_R - 0.3, segs=8) | align_z0(-2.5)
+_pcb_standoff = pipe(2.8, 1.1, PCB_Z + 0.1) | align_z0(-0.3)
+_lid_screw_hole = cyl(1.4, 6.0, segs=20) | align_z0(-4.0)
+_lid_csink = cyl(2.6, 1.3, segs=24) | align_z0(-2.7)
+_foot_pocket = cyl(5.0, 0.9, segs=28) | align_z0(-2.7)
+
+base_bottom_lid = _lid_plate
+  | add(_pcb_standoff, at=(PCB_HX, PCB_Y + PCB_HY, 0))
+  | add(_pcb_standoff, at=(-PCB_HX, PCB_Y + PCB_HY, 0))
+  | add(_pcb_standoff, at=(PCB_HX, PCB_Y - PCB_HY, 0))
+  | add(_pcb_standoff, at=(-PCB_HX, PCB_Y - PCB_HY, 0))
+  | cut(_lid_screw_hole, at=(32.5, 25.5, 0))
+  | cut(_lid_screw_hole, at=(-32.5, 25.5, 0))
+  | cut(_lid_screw_hole, at=(32.5, -25.5, 0))
+  | cut(_lid_screw_hole, at=(-32.5, -25.5, 0))
+  | cut(_lid_csink, at=(32.5, 25.5, 0))
+  | cut(_lid_csink, at=(-32.5, 25.5, 0))
+  | cut(_lid_csink, at=(32.5, -25.5, 0))
+  | cut(_lid_csink, at=(-32.5, -25.5, 0))
+  | cut(_foot_pocket, at=(23.0, 17.5, 0))
+  | cut(_foot_pocket, at=(-23.0, 17.5, 0))
+  | cut(_foot_pocket, at=(23.0, -17.5, 0))
+  | cut(_foot_pocket, at=(-23.0, -17.5, 0))
+  | cut(box(24.0, 2.0, 6.0) | move(0, 14.0, -1.3))
+  | cut(box(24.0, 2.0, 6.0) | move(0, 9.0, -1.3))
+  | mat("base_slate", color=(0.18, 0.20, 0.24), metallic=0.10, roughness=0.58)
+  | smooth(angle=35)
+
+# ============================================================
+# 4. Part 3 - gimbal_neck_yoke (Hidden-Wire Hollow Neck + External U-Yoke)
+# ============================================================
+# Inner arm span: 18.0 mm (-9.0 .. +9.0), Outer span: 26.0 mm (-13.0 .. +13.0)
+_neck_stem = pipe(9.0, 4.8, Z_NECK_TOP - Z_NECK_BOT) | align_z0(Z_NECK_BOT)
+_horn_recess = cyl(7.2, 3.0, segs=32) | align_z0(Z_NECK_BOT - 0.2)
+# Anti-slip MG90S horn keyway slots (Pan bottom + Tilt right yoke arm)
+_pan_horn_slot = box(15.0, 4.4, 2.6) | align_z0(Z_NECK_BOT - 0.2)
+_pan_horn_screw = cyl(1.2, 8.0, segs=18) | align_z0(Z_NECK_BOT - 0.2)
+_tilt_horn_slot = box(2.4, 4.4, 10.5) | move(12.6, 0, Z_TILT - 3.5)
+_yoke_base = box(26.0, 14.0, 3.6) | bevel("vertical", 2.5, segs=4) | align_z0(Z_NECK_TOP - 1.8)
+_yoke_arm_l = box(4.0, 10.0, 13.5) | bevel("top_rim", 1.8, segs=3) | align_z0(Z_NECK_TOP) | move(-11.0, 0, 0)
+_yoke_arm_r = box(4.0, 10.0, 13.5) | bevel("top_rim", 1.8, segs=3) | align_z0(Z_NECK_TOP) | move(11.0, 0, 0)
+_yoke_wire_hole = cyl(4.8, 12.0, segs=28) | align_z0(Z_NECK_TOP - 6.0)
+_pivot_bore = cyl(1.6, 36.0, segs=24, axis="x") | move(0, 0, Z_TILT)
+
+gimbal_neck_yoke = _neck_stem
+  | add(_yoke_base)
+  | add(_yoke_arm_l)
+  | add(_yoke_arm_r)
+  | cut(_horn_recess)
+  | cut(_pan_horn_slot)
+  | cut(_pan_horn_screw)
+  | cut(_tilt_horn_slot)
+  | cut(_yoke_wire_hole)
+  | cut(_pivot_bore)
+  | rot(0, 0, PAN_DEG)
+  | mat("accent_titanium", color=(0.38, 0.42, 0.48), metallic=0.45, roughness=0.35)
+  | smooth(angle=35)
+
+# ============================================================
+# 5. Part 4 - head_front_shell (Rounded Pill Head + Bottom Chin Hinge Tab)
+# ============================================================
+# Head bottom sits at HEAD_Z - HEAD_H/2 = 79.0 mm (6.0 mm above Z_TILT = 73.0 mm)
+_head_outer = rbox_y(HEAD_W, HEAD_D, HEAD_H, HEAD_R, segs=8) | move(0, 0, HEAD_Z)
+_head_inner = rbox_y(HEAD_W - 4.4, HEAD_D - 2.2, HEAD_H - 4.4, HEAD_R - 2.2, segs=6) | move(0, 1.5, HEAD_Z)
+
+# Flush 1.5mm black-mirror acrylic recess on front (-Y = -13.0 mm)
+_acrylic_recess = rbox_y(60.4, 3.2, 42.4, 9.2, segs=8) | move(0, -HEAD_D/2, HEAD_Z)
+# ST7789 1.69" IPS active window aperture behind acrylic
+_screen_win = rbox_y(31.0, 10.0, 29.0, 6.0, segs=6) | move(0, -HEAD_D/2 + 2.0, HEAD_Z)
+
+# External bottom-chin Hinge Tab (16.0 W x 9.0 D rounded knuckle centered on Z_TILT -> 2.2mm clearance at ALL tilt angles!)
+_hinge_tab = box(16.0, 9.0, 11.5) | move(0, 0, Z_TILT + 5.75)
+_hinge_knuckle = cyl(4.5, 16.0, segs=28, axis="x") | move(0, 0, Z_TILT)
+_hinge_bore = cyl(1.6, 22.0, segs=24, axis="x") | move(0, 0, Z_TILT)
+# Wire pass-through slot from hinge tab into bottom of head cavity
+_hinge_wire = cyl(3.4, 16.0, segs=20) | move(0, 0, Z_TILT + 6.0)
+
+# Coaxial internal M2 screw bosses for head_back_cover (+/-22.0, Z=HEAD_Z)
+# Welded solidly to inner front wall (Y=-10.8) and stopping 0.6mm clear of head_back_cover (Y=+13.2)
+_hback_boss = cyl(2.7, 23.4, segs=20, axis="y") | move(0, 0.9, HEAD_Z)
+_hback_boss_hole = cyl(0.95, 16.0, segs=16, axis="y") | move(0, 5.2, HEAD_Z)
+# 1.69" ST7789 display locating ribs (39.8 x 32.2 mm pocket, overlapped corners to avoid NMV)
+_lcd_rib_l = box(2.4, 5.0, 32.2) | move(-21.1, -8.5, HEAD_Z)
+_lcd_rib_r = box(2.4, 5.0, 32.2) | move(21.1, -8.5, HEAD_Z)
+_lcd_rib_t = box(44.6, 5.0, 2.4) | move(0, -8.5, HEAD_Z + 17.3)
+_lcd_rib_b = box(44.6, 5.0, 2.4) | move(0, -8.5, HEAD_Z - 17.3)
+
+head_front_shell = _head_outer
+  | cut(_head_inner)
+  | cut(_acrylic_recess)
+  | cut(_screen_win)
+  | add(_hback_boss, at=(-22.0, 0, 0))
+  | add(_hback_boss, at=(22.0, 0, 0))
+  | cut(_hback_boss_hole, at=(-22.0, 0, 0))
+  | cut(_hback_boss_hole, at=(22.0, 0, 0))
+  | add(_lcd_rib_l)
+  | add(_lcd_rib_r)
+  | add(_lcd_rib_t)
+  | add(_lcd_rib_b)
+  | add(_hinge_tab)
+  | add(_hinge_knuckle)
+  | cut(_hinge_bore)
+  | cut(_hinge_wire)
+  | move(0, 0, -Z_TILT) | rot(-TILT_DEG, 0, PAN_DEG) | move(0, 0, Z_TILT)
+  | mat("matte_charcoal", color=(0.24, 0.26, 0.30), metallic=0.08, roughness=0.50)
+  | smooth(angle=35)
+
+# ============================================================
+# 6. Part 5 - head_back_cover (Rear Head Cap, 0.2mm Nominal Gap Behind Shell)
+# ============================================================
+_hback_plate = rbox_y(59.2, 2.2, 41.2, 8.8, segs=8) | move(0, HEAD_D/2 + 1.3, HEAD_Z)
+_hback_vent = box(18.0, 6.0, 1.8)
+
+head_back_cover = _hback_plate
+  | cut(_hback_vent, at=(0, HEAD_D/2 + 1.3, HEAD_Z + 8.0))
+  | cut(_hback_vent, at=(0, HEAD_D/2 + 1.3, HEAD_Z + 4.0))
+  | cut(_hback_vent, at=(0, HEAD_D/2 + 1.3, HEAD_Z))
+  | cut(cyl(1.1, 6.0, segs=18, axis="y") | move(-22.0, HEAD_D/2 + 1.3, HEAD_Z))
+  | cut(cyl(1.1, 6.0, segs=18, axis="y") | move(22.0, HEAD_D/2 + 1.3, HEAD_Z))
+  | move(0, 0, -Z_TILT) | rot(-TILT_DEG, 0, PAN_DEG) | move(0, 0, Z_TILT)
+  | mat("head_back", color=(0.18, 0.20, 0.24), metallic=0.10, roughness=0.58)
+  | smooth(angle=35)
+
+# ============================================================
+# 7. Part 6 - ptt_button_cap (Elder-Friendly Front Tactile Button, Zero Clash)
+# ============================================================
+# Flange sits behind inner front wall (-30.4 mm) at Y = -30.0 .. -28.4 mm
+_btn_cap = cyl(8.8, 7.2, segs=36, axis="y") | move(0, -BASE_D/2 + 0.4, PTT_Z)
+_btn_flange = cyl(10.0, 1.6, segs=36, axis="y") | move(0, -BASE_D/2 + 3.8, PTT_Z)
+
+ptt_button_cap = _btn_cap
+  | add(_btn_flange)
+  | mat("ptt_accent", color=(0.45, 0.50, 0.58), metallic=0.25, roughness=0.38)
+  | smooth(angle=35)
+
+# ============================================================
+# 8. Visual Reference Parts (Acrylic Faceplate + Privacy LED + Camera Ring)
+# ============================================================
+acrylic_faceplate = rbox_y(60.0, 1.5, 42.0, 9.0, segs=8)
+  | move(0, -HEAD_D/2 + 0.85, HEAD_Z)
+  | move(0, 0, -Z_TILT) | rot(-TILT_DEG, 0, PAN_DEG) | move(0, 0, Z_TILT)
+  | mat("black_mirror", color=(0.03, 0.04, 0.07, 0.88), metallic=0.25, roughness=0.05, alpha=0.88)
+  | smooth(angle=35)
+
+privacy_led_lens = cyl(1.55, 2.2, segs=20, axis="y")
+  | move(11.5, -BASE_D/2 + 0.2, CAM_Z)
+  | mat("privacy_green", color=(0.10, 0.96, 0.48), emissive=(0.12, 1.0, 0.52), roughness=0.12)
+  | smooth(angle=35)
+
+camera_lens_ring = pipe(4.4, 2.6, 2.0) | rot(90, 0, 0) | rot(-20, 0, 0) | move(0, -BASE_D/2 + 0.4, CAM_Z)
+  | mat("cam_ring", color=(0.08, 0.09, 0.12), metallic=0.65, roughness=0.25)
+  | smooth(angle=35)
