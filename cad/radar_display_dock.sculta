@@ -1,0 +1,42 @@
+# Radar (Ditto-Pro V2) Minimalist Desk Display Dock & Cable Organizer
+# Designed for JLCPCB 3D Printing 20 RMB No-Minimum Coupon
+# Units: mm | Z-up | Front: -Y | Left (USB-C): -X | Fits BASE_W=78.0, BASE_D=66.0, BASE_R=12.0
+
+units("mm")
+
+DOCK_W = 92.0
+DOCK_D = 80.0
+DOCK_H = 16.0
+DOCK_R = 15.0
+
+# Radar base footprint + 0.35 mm per-side clearance
+CRADLE_W = 78.7
+CRADLE_D = 66.7
+CRADLE_R = 12.35
+CRADLE_DEPTH = 4.5
+
+def rbox_z(sx, sy, sz, r, segs=10) = box(sx, sy, sz) | bevel("vertical", r, segs=segs)
+
+# Outer plinth with clean top rim bevel
+_outer = rbox_z(DOCK_W, DOCK_D, DOCK_H, DOCK_R, segs=10) | align_z0(0) | bevel("top_rim", 2.0, segs=3)
+
+# Top recessed cradle for Radar base (Z = DOCK_H - CRADLE_DEPTH .. DOCK_H + 2)
+_cradle = rbox_z(CRADLE_W, CRADLE_D, CRADLE_DEPTH + 2.0, CRADLE_R, segs=10) | align_z0(DOCK_H - CRADLE_DEPTH)
+
+# Underside weight-saving hollow (leaves >= 3.2 mm deck & >= 6.5 mm outer rim, crisp flat bottom)
+_bottom_hollow = rbox_z(DOCK_W - 14.0, DOCK_D - 14.0, DOCK_H - 8.5, DOCK_R - 5.0, segs=8) | align_z0(-1.0)
+
+# Front low-profile showcase cutout (-Y) for clean visual reveal of PTT button
+_front_cut = rbox_z(34.0, 14.0, CRADLE_DEPTH + 3.0, 4.0, segs=6) | align_z0(DOCK_H - CRADLE_DEPTH + 0.8) | move(0, -DOCK_D/2 + 4.0, 0)
+
+# Left-side (-X) USB-C cable relief notch at Y = +2.0 mm + rear exit channel
+_usbc_side_slot = rbox_z(16.0, 12.0, 7.0, 3.0, segs=6) | align_z0(DOCK_H - 6.0) | move(-DOCK_W/2 + 4.0, 2.0, 0)
+_rear_cable_slot = rbox_z(10.0, 16.0, 6.0, 2.5, segs=6) | align_z0(-1.0) | move(-18.0, DOCK_D/2 - 4.0, 0)
+
+# Subtle front desk phone/pen groove? No, keep pure Dieter Rams / Apple minimalist monolith!
+radar_display_dock = _outer
+  | cut(_cradle)
+  | cut(_bottom_hollow)
+  | cut(_front_cut)
+  | cut(_usbc_side_slot)
+  | cut(_rear_cable_slot)

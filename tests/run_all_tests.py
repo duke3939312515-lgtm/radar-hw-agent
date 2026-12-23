@@ -98,12 +98,29 @@ def test_4_jlc_free_coupon_stls():
     return " | ".join(details)
 
 
+def test_5_display_dock_stl_and_eda_svgs():
+    dock_stl = os.path.join(ROOT, "cad", "Radar_Display_Dock_20RMB_Free.stl")
+    assert os.path.exists(dock_stl), "Missing Radar_Display_Dock_20RMB_Free.stl"
+    tris, (sx, sy, sz) = read_stl_bbox(dock_stl)
+    assert 91.0 <= sx <= 93.0 and 79.0 <= sy <= 81.0 and 15.0 <= sz <= 17.0, (
+        f"Unexpected dock dimensions: {sx:.2f}x{sy:.2f}x{sz:.2f}mm"
+    )
+    for svg_name in ("ditto_pro_v2_live_sch.svg", "ditto_pro_v2_pcb_routed_verified.svg"):
+        svg_path = os.path.join(ROOT, "eda", svg_name)
+        assert os.path.exists(svg_path), f"Missing EDA SVG: {svg_name}"
+        with open(svg_path, encoding="utf-8", errors="ignore") as f:
+            head = f.read(512)
+        assert "<svg" in head, f"Invalid SVG header in {svg_name}"
+    return f"Dock={sx:.1f}x{sy:.1f}x{sz:.1f}mm ({tris} tris), 2 verified EDA SVGs"
+
+
 def main():
     tests = [
         test_1_gerber_and_bom_integrity,
         test_2_acrylic_dxf_closed_contour,
         test_3_motion_dynamics_report,
         test_4_jlc_free_coupon_stls,
+        test_5_display_dock_stl_and_eda_svgs,
     ]
     failed = 0
     for t in tests:

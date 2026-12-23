@@ -22,9 +22,11 @@
 - [x] 5 组动作曲线 + 33 帧连续扫掠全绿通过（扭矩/抗倾覆/供电裕度达标）
 - [x] 双板件免费券 STL (`JLC_Free_1of2_Base_Lid.stl` + `JLC_Free_2of2_Head_Neck_Btn.stl`) 全指标合规
 - [x] 1.5mm 黑镜亚克力面板 DXF (`60.0×42.0 mm, R9.0`) 闭合轮廓校验通过
-- [ ] 实物焊装测试与演示视频补录（PCB 已下单，到货后持续提交更新）
+- [x] 配套桌面展示底座与理线槽 (`cad/Radar_Display_Dock_20RMB_Free.stl`) 水密导出通过
+- [x] AI 接入嘉立创 EDA 全流程实录 ([docs/06_AI_EDA_DEVELOPMENT_LOG.md](docs/06_AI_EDA_DEVELOPMENT_LOG.md)) 与多模型兼容验证记录 ([docs/07_MULTI_MODEL_VERIFICATION.md](docs/07_MULTI_MODEL_VERIFICATION.md))
+- [ ] 实物焊装测试与演示视频补录（外壳已 3D 打印完成，考完试装机后持续提交更新）
 
-## 4. 一键运行 4 个自动化测试用例
+## 4. 一键运行 5 个自动化测试用例
 
 ```bash
 python tests/run_all_tests.py
@@ -36,6 +38,7 @@ python tests/run_all_tests.py
 | `test_2_acrylic_dxf_closed_contour` | 校验黑镜亚克力 DXF 单位（`mm`）、闭合 `4 LINE + 4 ARC` 实体与 `60×42 mm` 外廓 |
 | `test_3_motion_dynamics_report` | 校验 `motion_profiles.json` 与 `motion_dynamics_report.json`（33/33 帧、扭矩/抗倾覆/电流全达标） |
 | `test_4_jlc_free_coupon_stls` | 解析二进制 STL 头部三角形数与精确包围盒，断言 `≤2 文件`、`≤10×10×10 cm`、非空水密 |
+| `test_5_display_dock_stl_and_eda_svgs` | 校验桌面展示底座 STL (`92×80×16 mm`) 水密几何与嘉立创 EDA 实时原理图/布线 SVG 完整性 |
 
 ## 5. 目录结构
 - `eda/`：规格网表、Gerber 压缩包、立创 BOM CSV、实时原理图与布线 SVG
